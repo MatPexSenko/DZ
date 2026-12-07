@@ -7,7 +7,7 @@ using UnityEngine;
 namespace SampleGame.Gameplay
 {
     //Can be extended
-    public sealed class ProductionOrder : MonoBehaviour, ISaveSerializer<EntityConfig[]>
+    public sealed class ProductionOrder : MonoBehaviour, ISerializableComponent
     {
         ///Variable
         [SerializeField]
@@ -18,23 +18,15 @@ namespace SampleGame.Gameplay
             get { return _queue; }
             set { _queue = new List<EntityConfig>(value); }
         }
-
-        public EntityConfig[] Serialize()
+        
+        public JToken Serialize(IComponentSerializer visitor)
         {
-            var savedQueue = new List<EntityConfig>();
-                foreach (var config in Queue)
-                {
-                    savedQueue.Add(config);
-                }
-                
-                return savedQueue.ToArray();
+            return visitor.Serialize(this);
         }
 
-        public void Deserialize(EntityConfig[] data)
+        public void Deserialize(IComponentSerializer visitor, JToken data)
         {
-            _queue.Clear();
-            foreach (var config in data)
-                _queue.Add(config);
+            visitor.Deserialize(this, data);
         }
     }
 }

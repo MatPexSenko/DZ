@@ -26,11 +26,6 @@ namespace Game
         {
             byte[] bytes = Encoding.UTF8.GetBytes(gameData.ToString());
             bytes = _encryptor.Encrypt(bytes);
-            
-            var body = new JObject
-            {
-                ["data"] = bytes.ToString()
-            };
             var request = new UnityWebRequest($"{_uri}/save?version={version}", "PUT")
             {
                 uploadHandler = new UploadHandlerRaw(

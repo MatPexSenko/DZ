@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SampleGame.Gameplay
 {
     //Can be extended
-    public sealed class ResourceBag : MonoBehaviour, ISaveSerializer<(ResourceType, int)>
+    public sealed class ResourceBag : MonoBehaviour, ISerializableComponent
     {
         ///Variable
         [field: SerializeField]
@@ -20,20 +20,14 @@ namespace SampleGame.Gameplay
         [field: SerializeField]
         public int Capacity { get; set; }
         
-        public JObject Save()
+        public JToken Serialize(IComponentSerializer visitor)
         {
-            return new JObject(new JProperty("Type", Type), new JProperty("Current", Current) );
+            return visitor.Serialize(this);
         }
 
-        public (ResourceType, int) Serialize()
+        public void Deserialize(IComponentSerializer visitor, JToken data)
         {
-            return (Type, Current);
-        }
-
-        public void Deserialize((ResourceType, int) data)
-        {
-            Type = data.Item1;
-            Current = data.Item2;
+            visitor.Deserialize(this, data);
         }
     }
 }

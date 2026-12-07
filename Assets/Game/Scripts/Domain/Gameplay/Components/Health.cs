@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SampleGame.Gameplay
 {
     //Can be extended
-    public sealed class Health : MonoBehaviour, ISaveSerializer<int>
+    public sealed class Health : MonoBehaviour, ISerializableComponent
     {
         ///Variable
         [field: SerializeField]
@@ -14,15 +14,15 @@ namespace SampleGame.Gameplay
         ///Const
         [field: SerializeField]
         public int Max { get; private set; } = 100;
-
-        public int Serialize()
+        
+        public JToken Serialize(IComponentSerializer visitor)
         {
-            return Current;
+            return visitor.Serialize(this);
         }
 
-        public void Deserialize(int data)
+        public void Deserialize(IComponentSerializer visitor, JToken data)
         {
-            Current = data;
+            visitor.Deserialize(this, data);
         }
     }
 }

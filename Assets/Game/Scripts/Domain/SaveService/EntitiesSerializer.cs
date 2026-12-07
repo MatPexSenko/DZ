@@ -26,15 +26,18 @@ namespace Game
         public JToken State;
     }
     
-    public sealed class EntitysSerializer : ISaveSerializer<EntitySaveData[]>
+    public sealed class EntitiesSerializer : ISaveSerializer<EntitySaveData[]>
     {
-        public string Key => "Entitys";
+        public string Key => "Entities";
         
         private readonly EntityWorld _entityWorld;
+        
+        private readonly ComponentVisitor _componentVisitor;
 
-        public EntitysSerializer(EntityWorld entityWorld)
+        public EntitiesSerializer(EntityWorld entityWorld, ComponentVisitor componentVisitor)
         {
             _entityWorld = entityWorld;
+            _componentVisitor = componentVisitor;
         }
         
         public EntitySaveData[] Serialize()
@@ -46,7 +49,7 @@ namespace Game
 
             foreach (var entity in entities)
             {
-                var components = entity.gameObject.GetComponents<ISaveSerializer>();
+                var components = entity.gameObject.GetComponents<ISerializableComponent>();
                 Transform transform = entity.transform;
                 Vector3 position = transform.position;
                 Quaternion rotation = transform.rotation;
@@ -64,7 +67,7 @@ namespace Game
                     data.Components.Add(new ComponentSaveData
                     {
                         Key = component.Key,
-                        State = component.Serialize()
+                        State = component.Serialize(_componentVisitor)
                     });
                 }
                 result[index++] = data;
@@ -80,16 +83,20 @@ namespace Game
             {
                 Vector3 pos = new Vector3(entity.Position[0], entity.Position[1], entity.Position[2]);
                 Quaternion quaternion = new Quaternion(entity.Rotation[0], entity.Rotation[1], entity.Rotation[2], entity.Rotation[3]);
+                _entityWorld.Spawn(entity.Name, pos, quaternion, entity.EntityId);
+            }
+
+            foreach (var entity in data)
+            {
+                var gameObject = _entityWorld.Get(entity.EntityId);
                 
-                var gameObject = _entityWorld.Spawn(entity.Name, pos, quaternion).gameObject;
-                
-                foreach(var component in gameObject.GetComponents<ISaveSerializer>())
+                foreach(var component in gameObject.GetComponents<ISerializableComponent>())
                 {
                     foreach (var componentData in entity.Components)
                     {
                         if (component.Key == componentData.Key)
                         {
-                            component.Deserialize(componentData.State);
+                            component.Deserialize(_componentVisitor,componentData.State);
                         }
                     }
                 }

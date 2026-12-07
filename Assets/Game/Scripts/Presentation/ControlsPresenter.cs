@@ -6,16 +6,16 @@ namespace Game.Gameplay
     public sealed class ControlsPresenter : IControlsPresenter
     {
         private SaveManager _saveManager;
-        private int Version = 1;
-        public ControlsPresenter(SaveManager saveManager)
+        private VersionService _versionService;
+        public ControlsPresenter(SaveManager saveManager, VersionService versionService)
         {
             _saveManager = saveManager;
+            _versionService = versionService;
         }
         
         public void Save(Action<bool, int> callback)
         {
-            _saveManager.Save(Version.ToString()).Forget();
-            Version++;
+            _saveManager.Save(_versionService.GetCurrentVersion()).Forget();
         }
 
         public void Load(string version, Action<bool, int> callback)

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SampleGame.Gameplay
 {
     //Can be extended
-    public sealed class Countdown : MonoBehaviour , ISaveSerializer<float>
+    public sealed class Countdown : MonoBehaviour , ISerializableComponent
     {
         ///Variable
         [field: SerializeField]
@@ -15,14 +15,14 @@ namespace SampleGame.Gameplay
         [field: SerializeField]
         public float Duration { get; private set; }
 
-        public float Serialize()
+        public JToken Serialize(IComponentSerializer visitor)
         {
-            return Current;
+            return visitor.Serialize(this);
         }
 
-        public void Deserialize(float data)
+        public void Deserialize(IComponentSerializer visitor, JToken data)
         {
-            Current = data;
+            visitor.Deserialize(this, data);
         }
     }
 }

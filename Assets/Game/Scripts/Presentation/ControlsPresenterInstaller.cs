@@ -13,6 +13,8 @@ namespace Game
         public override void InstallBindings()
         {
             this.Container.BindInterfacesAndSelfTo<ControlsPresenter>().AsSingle().NonLazy();
+            
+            this.Container.BindInterfacesAndSelfTo<VersionService>().AsSingle().NonLazy();
         }
     }
 }

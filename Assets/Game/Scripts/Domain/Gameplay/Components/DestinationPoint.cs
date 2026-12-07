@@ -1,5 +1,6 @@
 using System.Runtime.Serialization;
 using Game;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -7,21 +8,33 @@ namespace SampleGame.Gameplay
 {
     
     //Can be extended
-    public sealed class DestinationPoint : MonoBehaviour, ISaveSerializer<float[]>
+    public sealed class DestinationPoint : MonoBehaviour, ISerializableComponent
     {
         ///Variable
         [field: SerializeField]
         public Vector3 Value { get; set; }
 
-
-        public float[] Serialize()
+        public struct PointPosition
         {
-            return new float[]{Value.x,Value.y,Value.z};
+            [JsonProperty]public readonly float _positionX;
+            [JsonProperty]public readonly float _positionY;
+            [JsonProperty]public readonly float _positionZ;
+            public PointPosition(DestinationPoint component)
+            {
+                _positionX = component.Value.x;
+                _positionY = component.Value.y;
+                _positionZ = component.Value.z;
+            }
+        }
+        
+        public JToken Serialize(IComponentSerializer visitor)
+        {
+            return visitor.Serialize(this);
         }
 
-        public void Deserialize(float[] data)
+        public void Deserialize(IComponentSerializer visitor, JToken data)
         {
-            Value = new Vector3(data[0], data[1], data[2]);
+            visitor.Deserialize(this, data);
         }
     }
 }

@@ -21,6 +21,7 @@ namespace Game
         public UniTask<bool> Save(string version,CancellationToken ct = default)
         {
             JObject gameData = new JObject();
+            
             foreach (ISaveSerializer serializer in _serializers)
                 gameData.Add(serializer.Key, serializer.Serialize());
             
