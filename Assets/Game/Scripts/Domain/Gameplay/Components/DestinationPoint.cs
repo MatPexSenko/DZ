@@ -16,14 +16,14 @@ namespace SampleGame.Gameplay
 
         public struct PointPosition
         {
-            [JsonProperty]public readonly float _positionX;
-            [JsonProperty]public readonly float _positionY;
-            [JsonProperty]public readonly float _positionZ;
+            [JsonProperty]public readonly float PositionX;
+            [JsonProperty]public readonly float PositionY;
+            [JsonProperty]public readonly float PositionZ;
             public PointPosition(DestinationPoint component)
             {
-                _positionX = component.Value.x;
-                _positionY = component.Value.y;
-                _positionZ = component.Value.z;
+                PositionX = component.Value.x;
+                PositionY = component.Value.y;
+                PositionZ = component.Value.z;
             }
         }
         

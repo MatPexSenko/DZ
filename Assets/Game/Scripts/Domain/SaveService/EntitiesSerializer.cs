@@ -20,7 +20,7 @@ namespace Game
         public List<ComponentSaveData> Components;
     }
 
-    public sealed class ComponentSaveData
+    public struct ComponentSaveData
     {
         public string Key;
         public JToken State;
@@ -32,12 +32,12 @@ namespace Game
         
         private readonly EntityWorld _entityWorld;
         
-        private readonly ComponentVisitor _componentVisitor;
+        private readonly ComponentSerializer _componentSerializer;
 
-        public EntitiesSerializer(EntityWorld entityWorld, ComponentVisitor componentVisitor)
+        public EntitiesSerializer(EntityWorld entityWorld, ComponentSerializer componentSerializer)
         {
             _entityWorld = entityWorld;
-            _componentVisitor = componentVisitor;
+            _componentSerializer = componentSerializer;
         }
         
         public EntitySaveData[] Serialize()
@@ -67,7 +67,7 @@ namespace Game
                     data.Components.Add(new ComponentSaveData
                     {
                         Key = component.Key,
-                        State = component.Serialize(_componentVisitor)
+                        State = component.Serialize(_componentSerializer)
                     });
                 }
                 result[index++] = data;
@@ -96,7 +96,7 @@ namespace Game
                     {
                         if (component.Key == componentData.Key)
                         {
-                            component.Deserialize(_componentVisitor,componentData.State);
+                            component.Deserialize(_componentSerializer,componentData.State);
                         }
                     }
                 }

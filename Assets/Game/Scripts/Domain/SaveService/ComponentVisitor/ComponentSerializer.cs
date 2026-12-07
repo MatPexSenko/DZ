@@ -35,12 +35,12 @@ namespace Game
         void Deserialize(Team component, JToken data);
     }
     
-    public class ComponentVisitor : IComponentSerializer
+    public class ComponentSerializer : IComponentSerializer
     {
         private readonly EntityWorld _entityWorld;
         private readonly EntityCatalog _entityCatalog;
 
-        public ComponentVisitor(EntityWorld entityWorld, EntityCatalog entityCatalog)
+        public ComponentSerializer(EntityWorld entityWorld, EntityCatalog entityCatalog)
         {
             _entityWorld = entityWorld;
             _entityCatalog = entityCatalog;
@@ -109,7 +109,7 @@ namespace Game
         {
             var pointData = data.ToObject<DestinationPoint.PointPosition>();
             
-            component.Value = new Vector3(pointData._positionX, pointData._positionY, pointData._positionZ);
+            component.Value = new Vector3(pointData.PositionX, pointData.PositionY, pointData.PositionZ);
         }
 
         public void Deserialize(Health component, JToken data)

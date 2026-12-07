@@ -1,4 +1,5 @@
 ﻿using Game.Gameplay;
+using Modules.Entities;
 using SampleGame;
 using UnityEngine;
 using Zenject;
@@ -14,10 +15,10 @@ namespace Game
         public override void InstallBindings()
         {
             this.Container.BindInterfacesAndSelfTo<SaveManager>().AsSingle();
-            
+
             this.Container.BindInterfacesAndSelfTo<EntitiesSerializer>().AsSingle();
-            
-            this.Container.BindInterfacesAndSelfTo<ComponentVisitor>().AsSingle();
+
+            this.Container.BindInterfacesAndSelfTo<ComponentSerializer>().AsSingle();
         }
     }
 }
